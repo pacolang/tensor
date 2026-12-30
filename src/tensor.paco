@@ -155,7 +155,7 @@ pub struct Tensor<T: Numeric, const D: int...> {
         full_shape(&dims, &self.dyn_dims)
     }
 
-    /// `std::dims::Shaped`: the real extent of axis `axis`, whether static
+    /// `stdlib::dims::Shaped`: the real extent of axis `axis`, whether static
     /// or `Dyn`.
     pub fn extent(&self, axis: i64) -> i64 {
         self.shape()[axis]
@@ -283,7 +283,7 @@ methods<T: Numeric + Add + Sub + Mul, const D: int...> Tensor<T, D...> {
         acc
     }
 
-    /// `std::autodiff::Differentiable`: the tangent of a tensor is a tensor
+    /// `stdlib::autodiff::Differentiable`: the tangent of a tensor is a tensor
     /// of the same shape.
     pub fn zero_tangent(&self) -> Tensor<T, D...> {
         Tensor { data: slice_of_zeros<T>(self.data.len()), dyn_dims: copy_dims(&self.dyn_dims) }
