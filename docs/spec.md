@@ -100,14 +100,14 @@ The `checked_*` methods and `matmul`/`concat` compare full shapes
 (`check_shape`) at run time and return `Err` on a mismatch; the plain
 operator forms (`add`/`sub`/`mul`) panic instead, via `ShapeError::display`.
 
-## `std::autodiff::Differentiable`
+## `stdlib::autodiff::Differentiable`
 
 `Tensor<T, D...>` satisfies `Differentiable` with `Tangent = Self`:
 `zero_tangent(&self) -> Self` (same shape, all zero) and
 `move_by(&mut self, offset: &Self)` (elementwise `+=`).
 
 `add`, `sub`, `mul`, `scale`, `sum` and `matmul` each carry a hand-written
-`#[derivative(of = ...)]`, so `std::autodiff::grad` differentiates through
+`#[derivative(of = ...)]`, so `stdlib::autodiff::grad` differentiates through
 them without needing to unfold their loop bodies. `scale`'s gradient covers
 only its `Tensor` operand — the scale factor `k: T` is a bare generic
 parameter (`Type::Generic`, not `Type::Float`) at `scale`'s own generic

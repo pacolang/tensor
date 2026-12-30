@@ -42,11 +42,11 @@ row-major, cuyo rank y dimensiones forman parte de su tipo — cada
 dimensión es una extensión estática o `Dyn`, resuelta en tiempo de
 ejecución — con aritmética elemento a elemento (formas con panic y formas
 `checked_*`), `matmul`, `concat` a lo largo de un eje `Dyn` principal, y
-una implementación de `std::autodiff::Differentiable` con derivadas
+una implementación de `stdlib::autodiff::Differentiable` con derivadas
 escritas a mano para `add`/`sub`/`mul`/`scale`/`sum`/`matmul`. Ver
 [`docs/spec.md`](docs/spec.md) para la API completa.
 
-Según la [RFC 0030](https://github.com/pacolang/rfcs/blob/main/text/0030-repository-organization-and-stdlib-scope.md),
+Según la [RFC 0015](https://github.com/pacolang/rfcs/blob/main/text/0015-standard-library-scope.md),
 `Tensor` no satisface ninguno de los cuatro criterios para permanecer en
 el `stdlib` de `paco` — ninguna función del compilador necesita `Tensor`
 específicamente, solo tipos que satisfagan `Differentiable` y
@@ -83,7 +83,7 @@ paco mod tidy
 ## Uso
 
 ```paco
-use tensor;
+use github.com/pacolang/tensor;
 
 fn main() {
     // Un tensor de forma estática: 2x3, ambas dimensiones conocidas en
@@ -108,7 +108,7 @@ Ver [`docs/spec.md`](docs/spec.md) para dimensiones `Dyn`, operadores
   una brecha del compilador en las llamadas a métodos sobre un gradiente
   devuelto por `grad`, para un tipo genérico con múltiples registros de
   derivada usado fuera del módulo que lo declara. Registrado en
-  [`docs/spec.md`](docs/spec.md), en la sección `std::autodiff::Differentiable`; no es un error de esta biblioteca.
+  [`docs/spec.md`](docs/spec.md), en la sección `stdlib::autodiff::Differentiable`; no es un error de esta biblioteca.
 
 Ver los [issues](https://github.com/pacolang/tensor/issues) y los
 [milestones](https://github.com/pacolang/tensor/milestones) de este

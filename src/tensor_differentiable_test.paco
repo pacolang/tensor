@@ -1,4 +1,4 @@
-// `std::autodiff::Differentiable`'s two items (`zero_tangent`, `move_by`),
+// `stdlib::autodiff::Differentiable`'s two items (`zero_tangent`, `move_by`),
 // exercised directly rather than through `autodiff::grad`: a compiler gap
 // in the generic derivative-dispatch pipeline (not this library's code —
 // see docs/spec.md) currently panics when a generic `Tensor`'s own methods
@@ -7,7 +7,7 @@
 // `zero_tangent`/`move_by` need no such dispatch and are fully covered.
 
 use tensor;
-use std::test;
+use stdlib::test;
 
 fn sample() -> tensor::Tensor<f32, 2, 2> {
     let mut a = tensor::Tensor<f32, 2, 2>::zeros();
