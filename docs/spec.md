@@ -118,23 +118,13 @@ happens at a generic registration's own (unsubstituted) signature; `k`
 therefore gets no gradient, by construction, regardless of what `T` turns
 out to be at any call site.
 
-**Known compiler gap (not this library's code):** task 3.2a fixed calling a
-method on a `grad`-returned gradient for a generic differentiable struct
-with a *single* `#[derivative(of = ...)]` registration, or with several
-registrations used from the module that declares the struct. `Tensor` has
-six registrations (`add`, `sub`, `mul`, `scale`, `sum`, `matmul`) and, being
-a library, is always used from a different module than the one that
-declares it — and that combination is still broken: calling *any* method on
-a `grad`-returned `Tensor` gradient, including a plain struct-body one like
-`at`, panics the compiler outright (`paco-driver/src/lowering.rs:141`, "no
-declaration found for generic method `Tensor::at`") rather than failing to
-type-check. `grad` itself runs and returns correctly (confirmed: printing
-the scalar loss value works); only touching the *gradient*'s contents
-panics. This reproduces independent of `Tensor`, in the simplest
-single-input case, with any number of static or `Dyn` dimensions — see
-task 3.2d in the extraction change's tasks.md, which this blocks, for the
-minimal repro. Until that is fixed, `grad` over `Tensor` cannot be
-exercised end to end (FD-checked or otherwise).
+Each derivative takes the receiver as the method does, `&Tensor`, and needs
+Paco 0.1.0-rc.2 or later.
+
+**Known compiler gap (not this library's code):** `grad` works end to end
+through `add`, `sub`, `mul` and `sum`. Through `scale` and `matmul` the
+compiler stops with an internal error, so their gradients cannot be used yet
+([pacolang/paco#870](https://github.com/pacolang/paco/issues/870)).
 
 ## FP8 has no arithmetic
 

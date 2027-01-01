@@ -1,12 +1,11 @@
 // `stdlib::autodiff::Differentiable`'s two items (`zero_tangent`, `move_by`),
-// exercised directly rather than through `autodiff::grad`: a compiler gap
-// in the generic derivative-dispatch pipeline (not this library's code —
-// see docs/spec.md) currently panics when a generic `Tensor`'s own methods
-// are called on a gradient `grad` itself produced, so the `#[derivative]`
-// registrations in tensor.paco cannot yet be exercised end to end here.
-// `zero_tangent`/`move_by` need no such dispatch and are fully covered.
+// and `autodiff::grad` through the derivatives of `add`, `sub`, `mul`
+// and `sum`.
+// `scale` and `matmul` are not covered end to end: the compiler stops with an
+// internal error on their gradients (see docs/spec.md).
 
 use tensor;
+use stdlib::autodiff;
 use stdlib::test;
 
 fn sample() -> tensor::Tensor<f32, 2, 2> {
@@ -56,4 +55,25 @@ fn move_by_adds_the_offset_elementwise_in_place() {
     test::assert_eq(a.at(0), e0, "1.0 moved by 10.0");
     test::assert_eq(a.at(1), 0.0 as f32, "untouched element stays zero");
     test::assert_eq(a.at(3), e3, "element with no matching offset entry is unchanged");
+}
+
+#[differentiable]
+fn sum_of_squares_plus_a(a: tensor::Tensor<f64, 2, 2>) -> f64 {
+    a.mul(&a).add(&a).add(&a).sub(&a).sum()
+}
+
+#[test]
+fn grad_through_mul_add_sub_and_sum_keeps_the_input_readable() {
+    let mut a = tensor::Tensor<f64, 2, 2>::zeros();
+    a.set_at(0, 1.0);
+    a.set_at(1, 2.0);
+    a.set_at(2, 3.0);
+    a.set_at(3, 4.0);
+    let (value, gradient) = autodiff::grad(sum_of_squares_plus_a, a);
+    let forty: f64 = 40.0;
+    test::assert_eq(value, forty, "1+4+9+16 plus 1+2+3+4");
+    for i in 0..4 {
+        let want: f64 = 3.0 + (i as f64) * 2.0;
+        test::assert_eq(gradient.at(i), want, "the gradient is 2a + 1")
+    }
 }
