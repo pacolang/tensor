@@ -101,10 +101,9 @@ operators, and `Differentiable`/`grad`.
 
 ## Roadmap
 
-- `grad` over `Tensor` cannot yet be exercised end to end — a compiler gap
-  in method calls on a `grad`-returned gradient for a multi-registration
-  generic type used from outside its declaring module. Tracked in
-  [`docs/spec.md`](docs/spec.md), under `stdlib::autodiff::Differentiable`; not this library's own bug.
+- `grad` over `Tensor` works through `add`, `sub`, `mul` and `sum`. Through `scale`
+  and `matmul` the compiler stops with an internal error, a compiler bug tracked in
+  [pacolang/paco#870](https://github.com/pacolang/paco/issues/870).
 
 See this repository's [issues](https://github.com/pacolang/tensor/issues)
 and [milestones](https://github.com/pacolang/tensor/milestones) for

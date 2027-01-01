@@ -104,11 +104,9 @@ Veja [`docs/spec.md`](docs/spec.md) para dimensões `Dyn`, operadores
 
 ## Roteiro
 
-- `grad` sobre `Tensor` ainda não pode ser exercitado de ponta a ponta —
-  uma lacuna do compilador em chamadas de método sobre um gradiente
-  retornado por `grad`, para um tipo genérico com múltiplos registros de
-  derivada usado fora do módulo que o declara. Registrado em
-  [`docs/spec.md`](docs/spec.md), na seção `stdlib::autodiff::Differentiable`; não é um bug desta biblioteca.
+- `grad` sobre `Tensor` funciona com `add`, `sub`, `mul` e `sum`. Com `scale` e
+  `matmul` o compilador para com um erro interno, um bug do compilador registrado em
+  [pacolang/paco#870](https://github.com/pacolang/paco/issues/870).
 
 Veja as [issues](https://github.com/pacolang/tensor/issues) e os
 [milestones](https://github.com/pacolang/tensor/milestones) deste

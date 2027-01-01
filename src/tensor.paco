@@ -314,7 +314,7 @@ struct AddPullback<T: Numeric + Add + Sub + Mul, const D: int...> {
 }
 
 #[derivative(of = Tensor::add)]
-fn add_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(a: Tensor<T, D...>, other: &Tensor<T, D...>) -> (Tensor<T, D...>, AddPullback<T, D...>) {
+fn add_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(a: &Tensor<T, D...>, other: &Tensor<T, D...>) -> (Tensor<T, D...>, AddPullback<T, D...>) {
     (a.add(other), AddPullback {})
 }
 
@@ -336,7 +336,7 @@ struct SubPullback<T: Numeric + Add + Sub + Mul, const D: int...> {
 }
 
 #[derivative(of = Tensor::sub)]
-fn sub_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(a: Tensor<T, D...>, other: &Tensor<T, D...>) -> (Tensor<T, D...>, SubPullback<T, D...>) {
+fn sub_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(a: &Tensor<T, D...>, other: &Tensor<T, D...>) -> (Tensor<T, D...>, SubPullback<T, D...>) {
     (a.sub(other), SubPullback {})
 }
 
@@ -363,13 +363,18 @@ struct MulPullback<T: Numeric + Add + Sub + Mul, const D: int...> {
 }
 
 #[derivative(of = Tensor::mul)]
-fn mul_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(a: Tensor<T, D...>, other: &Tensor<T, D...>) -> (Tensor<T, D...>, MulPullback<T, D...>) {
+fn mul_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(a: &Tensor<T, D...>, other: &Tensor<T, D...>) -> (Tensor<T, D...>, MulPullback<T, D...>) {
     let result = a.mul(other);
+    let mut a_copy = slice_of_zeros<T>(a.data.len());
+    for i in 0..a.data.len() {
+        a_copy[i] = a.data[i]
+    }
     let mut b_copy = slice_of_zeros<T>(other.data.len());
     for i in 0..other.data.len() {
         b_copy[i] = other.data[i]
     }
-    (result, MulPullback { a: a, b: Tensor { data: b_copy, dyn_dims: copy_dims(&other.dyn_dims) } })
+    let kept = Tensor { data: a_copy, dyn_dims: copy_dims(&a.dyn_dims) };
+    (result, MulPullback { a: kept, b: Tensor { data: b_copy, dyn_dims: copy_dims(&other.dyn_dims) } })
 }
 
 /// `d(scale(a, k))`: the gradient of `a` is the seed scaled by `k`. `k` is a
@@ -392,7 +397,7 @@ struct ScalePullback<T: Numeric + Add + Sub + Mul, const D: int...> {
 }
 
 #[derivative(of = Tensor::scale)]
-fn scale_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(t: Tensor<T, D...>, k: T) -> (Tensor<T, D...>, ScalePullback<T, D...>) {
+fn scale_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(t: &Tensor<T, D...>, k: T) -> (Tensor<T, D...>, ScalePullback<T, D...>) {
     let mut out = slice_of_zeros<T>(t.data.len());
     for i in 0..t.data.len() {
         out[i] = t.data[i] * k
@@ -419,7 +424,7 @@ struct SumPullback<T: Numeric + Add + Sub + Mul, const D: int...> {
 }
 
 #[derivative(of = Tensor::sum)]
-fn sum_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(t: Tensor<T, D...>) -> (T, SumPullback<T, D...>) {
+fn sum_derivative<T: Numeric + Add + Sub + Mul, const D: int...>(t: &Tensor<T, D...>) -> (T, SumPullback<T, D...>) {
     let value = t.sum();
     let len = t.data.len();
     let dyn_dims = copy_dims(&t.dyn_dims);
@@ -549,11 +554,16 @@ struct MatmulPullback<T: Numeric + Add + Mul, const M: int, const K: int, const 
 }
 
 #[derivative(of = Tensor::matmul)]
-fn matmul_derivative<T: Numeric + Add + Mul, const M: int, const K: int, const N: int>(a: Tensor<T, M, K>, other: &Tensor<T, K, N>) -> (Tensor<T, M, N>, MatmulPullback<T, M, K, N>) {
+fn matmul_derivative<T: Numeric + Add + Mul, const M: int, const K: int, const N: int>(a: &Tensor<T, M, K>, other: &Tensor<T, K, N>) -> (Tensor<T, M, N>, MatmulPullback<T, M, K, N>) {
     let result = a.matmul(other);
+    let mut a_copy = slice_of_zeros<T>(a.data.len());
+    for i in 0..a.data.len() {
+        a_copy[i] = a.data[i]
+    }
     let mut b_copy = slice_of_zeros<T>(other.data.len());
     for i in 0..other.data.len() {
         b_copy[i] = other.data[i]
     }
-    (result, MatmulPullback { a: a, b: Tensor { data: b_copy, dyn_dims: copy_dims(&other.dyn_dims) } })
+    let kept = Tensor { data: a_copy, dyn_dims: copy_dims(&a.dyn_dims) };
+    (result, MatmulPullback { a: kept, b: Tensor { data: b_copy, dyn_dims: copy_dims(&other.dyn_dims) } })
 }

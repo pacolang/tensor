@@ -104,11 +104,9 @@ Ver [`docs/spec.md`](docs/spec.md) para dimensiones `Dyn`, operadores
 
 ## Hoja de Ruta
 
-- `grad` sobre `Tensor` todavía no se puede ejercitar de extremo a extremo —
-  una brecha del compilador en las llamadas a métodos sobre un gradiente
-  devuelto por `grad`, para un tipo genérico con múltiples registros de
-  derivada usado fuera del módulo que lo declara. Registrado en
-  [`docs/spec.md`](docs/spec.md), en la sección `stdlib::autodiff::Differentiable`; no es un error de esta biblioteca.
+- `grad` sobre `Tensor` funciona con `add`, `sub`, `mul` y `sum`. Con `scale` y
+  `matmul` el compilador se detiene con un error interno, un error del compilador
+  registrado en [pacolang/paco#870](https://github.com/pacolang/paco/issues/870).
 
 Ver los [issues](https://github.com/pacolang/tensor/issues) y los
 [milestones](https://github.com/pacolang/tensor/milestones) de este
